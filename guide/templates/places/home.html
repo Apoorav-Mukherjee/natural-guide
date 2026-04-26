@@ -1,0 +1,200 @@
+{% extends "places/base.html" %}
+
+{% block title %}Vrindavan Guide – Explore Without a Guide{% endblock %}
+{% block nav_home %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Hero ── */
+  .hero-section {
+    background: linear-gradient(135deg, #1a0a00 0%, #3d1a00 55%, #5c2800 100%);
+    padding: 90px 0 70px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-section::before {
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23E87722' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-badge {
+    display:inline-block;background:rgba(232,119,34,0.15);border:1px solid rgba(232,119,34,0.40);
+    color:var(--gold);font-size:0.78rem;padding:4px 16px;border-radius:20px;margin-bottom:20px;
+  }
+  .hero-title { font-size:2.8rem;font-weight:700;color:#fff;line-height:1.2; }
+  .hero-title .highlight { color:var(--gold); }
+  .hero-subtitle { color:rgba(255,255,255,0.60);font-size:1.05rem;max-width:520px;line-height:1.7; }
+  .search-wrapper { max-width:540px; }
+  .search-input-group { border-radius:10px;overflow:hidden;border:2px solid var(--saffron);background:#fff; }
+  .search-input-group .form-control { border:none;padding:12px 18px;font-size:0.95rem;box-shadow:none; }
+  .search-input-group .form-control:focus { box-shadow:none;outline:none; }
+  .btn-search { background:var(--saffron);border:none;color:#fff;padding:0 24px;font-size:0.9rem;font-weight:600; }
+  .btn-search:hover { background:var(--saffron-dark); }
+  .btn-hero-primary { background:var(--saffron);color:#fff;border:none;padding:12px 30px;border-radius:8px;font-size:0.9rem;font-weight:600;text-decoration:none; }
+  .btn-hero-primary:hover { background:var(--saffron-dark);color:#fff; }
+  .btn-hero-outline { background:transparent;color:rgba(255,255,255,0.80);border:1.5px solid rgba(255,255,255,0.30);padding:12px 30px;border-radius:8px;font-size:0.9rem;text-decoration:none; }
+  .btn-hero-outline:hover { border-color:var(--gold);color:var(--gold); }
+  .hero-stats { border-top:1px solid rgba(255,255,255,0.08);padding-top:36px;margin-top:52px; }
+  .stat-num { font-size:1.8rem;font-weight:700;color:var(--gold);line-height:1; }
+  .stat-label { font-size:0.75rem;color:rgba(255,255,255,0.40);margin-top:4px; }
+
+  /* ── Category cards ── */
+  .category-card { background:#fff;border:1px solid var(--card-border);border-radius:14px;padding:28px 16px;text-align:center;cursor:pointer;text-decoration:none;color:var(--deep);transition:border-color 0.2s,transform 0.15s;display:block; }
+  .category-card:hover { border-color:var(--saffron);transform:translateY(-3px);color:var(--deep); }
+  .category-card .cat-icon { font-size:2rem;margin-bottom:10px;display:block; }
+  .category-card .cat-name { font-size:0.88rem;font-weight:700; }
+  .category-card .cat-count { font-size:0.75rem;color:var(--muted);margin-top:4px; }
+
+  /* ── Place cards ── */
+  .place-card { background:#fff;border:1px solid var(--card-border);border-radius:14px;overflow:hidden;transition:transform 0.18s,box-shadow 0.18s;text-decoration:none;color:var(--deep);display:block;height:100%; }
+  .place-card:hover { transform:translateY(-4px);box-shadow:0 10px 28px rgba(232,119,34,0.14);color:var(--deep); }
+  .place-card-img { height:120px;display:flex;align-items:center;justify-content:center;font-size:3.2rem; }
+  .place-card-body { padding:14px 16px 18px; }
+  .badge-temple  { background:#fff3e0;color:#e65100;font-size:0.72rem;font-weight:700;padding:3px 8px;border-radius:5px;display:inline-block; }
+  .badge-tourist_spot { background:#e8f5e9;color:#2e7d32;font-size:0.72rem;font-weight:700;padding:3px 8px;border-radius:5px;display:inline-block; }
+  .badge-ghat    { background:#e3f2fd;color:#1565c0;font-size:0.72rem;font-weight:700;padding:3px 8px;border-radius:5px;display:inline-block; }
+  .badge-ashram  { background:#f3e5f5;color:#6a1b9a;font-size:0.72rem;font-weight:700;padding:3px 8px;border-radius:5px;display:inline-block; }
+  .badge-market  { background:#fce4ec;color:#880e4f;font-size:0.72rem;font-weight:700;padding:3px 8px;border-radius:5px;display:inline-block; }
+  .place-name    { font-size:0.92rem;font-weight:700;margin:6px 0 3px; }
+  .place-timing  { font-size:0.78rem;color:var(--muted); }
+  .place-stars   { font-size:0.78rem;color:var(--saffron);margin-top:6px; }
+
+  /* ── How it works ── */
+  .how-section { background:var(--deep); }
+  .step-circle { width:48px;height:48px;background:rgba(232,119,34,0.12);border:1.5px solid var(--saffron);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:var(--gold);margin:0 auto 14px; }
+  .step-title { font-size:0.95rem;font-weight:700;color:#fff;margin-bottom:6px; }
+  .step-desc  { font-size:0.8rem;color:rgba(255,255,255,0.42);line-height:1.6; }
+
+  /* ── CTA banner ── */
+  .cta-banner { background:linear-gradient(120deg, var(--saffron) 0%, var(--gold) 100%); }
+  .btn-cta-white { background:#fff;color:var(--saffron-dark);border:none;padding:12px 30px;border-radius:8px;font-size:0.9rem;font-weight:700;text-decoration:none; }
+  .btn-cta-white:hover { opacity:0.92;color:var(--saffron-dark); }
+  .btn-cta-outline { background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,0.55);padding:12px 30px;border-radius:8px;font-size:0.9rem;text-decoration:none; }
+  .btn-cta-outline:hover { border-color:#fff; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── HERO ── -->
+<section class="hero-section text-center">
+  <div class="container position-relative">
+    <div class="hero-badge">🪷 Your Digital Guide to Vrindavan</div>
+    <h1 class="hero-title mb-3">
+      Explore <span class="highlight">Vrindavan</span><br>Without a Guide
+    </h1>
+    <p class="hero-subtitle mb-4 mx-auto">
+      Unbiased, structured information on every temple and sacred site —
+      timings, entry rules, history, festivals, and nearby services. Free. Always.
+    </p>
+    <div class="search-wrapper mb-4 mx-auto">
+      <form action="{% url 'places:places_list' %}" method="GET">
+        <div class="input-group search-input-group">
+          <input type="text" name="q" class="form-control" placeholder="Search temples, ghats, tourist spots..." />
+          <button class="btn-search" type="submit"><i class="bi bi-search me-1"></i> Search</button>
+        </div>
+      </form>
+    </div>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{% url 'places:places_list' %}" class="btn-hero-primary"><i class="bi bi-grid-3x3-gap me-1"></i> Explore All Places</a>
+      <a href="#" class="btn-hero-outline"><i class="bi bi-map me-1"></i> View on Map</a>
+    </div>
+    <div class="row hero-stats justify-content-center g-4">
+      <div class="col-6 col-sm-3 text-center"><div class="stat-num">50+</div><div class="stat-label">Temples & Sites</div></div>
+      <div class="col-6 col-sm-3 text-center"><div class="stat-num">100%</div><div class="stat-label">Free Access</div></div>
+      <div class="col-6 col-sm-3 text-center"><div class="stat-num">No</div><div class="stat-label">Guide Required</div></div>
+      <div class="col-6 col-sm-3 text-center"><div class="stat-num">Live</div><div class="stat-label">Nearby Places</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CATEGORIES ── -->
+<section class="py-5" style="background:#fff;">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="section-tag">Browse by Category</span>
+      <h2 class="fw-bold fs-3">What are you looking for?</h2>
+      <p class="text-muted small">From sacred temples to scenic ghats — find everything in one place</p>
+    </div>
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-5 g-3 justify-content-center" style="max-width:860px;margin:0 auto;">
+      <div class="col"><a href="{% url 'places:places_list' %}?category=temple" class="category-card"><span class="cat-icon">🛕</span><div class="cat-name">Temples</div><div class="cat-count">Sacred shrines</div></a></div>
+      <div class="col"><a href="{% url 'places:places_list' %}?category=ghat" class="category-card"><span class="cat-icon">🏞️</span><div class="cat-name">Ghats</div><div class="cat-count">Yamuna riverbanks</div></a></div>
+      <div class="col"><a href="{% url 'places:places_list' %}?category=tourist_spot" class="category-card"><span class="cat-icon">🎪</span><div class="cat-name">Tourist Spots</div><div class="cat-count">Must-visit places</div></a></div>
+      <div class="col"><a href="{% url 'places:places_list' %}?category=ashram" class="category-card"><span class="cat-icon">🙏</span><div class="cat-name">Ashrams</div><div class="cat-count">Spiritual retreats</div></a></div>
+      <div class="col"><a href="{% url 'places:places_list' %}?category=market" class="category-card"><span class="cat-icon">🛍️</span><div class="cat-name">Markets</div><div class="cat-count">Local bazaars</div></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURED PLACES (dynamic from DB) ── -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="section-tag">Featured Places</span>
+      <h2 class="fw-bold fs-3">Popular in Vrindavan</h2>
+      <p class="text-muted small">Handpicked sacred sites with detailed, verified guides</p>
+    </div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+      {% for place in featured_places %}
+      <div class="col">
+        <a href="#" class="place-card">
+          <div class="place-card-img" style="background:{% if place.category == 'temple' %}#fff3e0{% elif place.category == 'ghat' %}#e3f2fd{% elif place.category == 'tourist_spot' %}#e8f5e9{% elif place.category == 'ashram' %}#f3e5f5{% else %}#fce4ec{% endif %};">
+            {% if place.category == 'temple' %}🛕
+            {% elif place.category == 'ghat' %}🌊
+            {% elif place.category == 'tourist_spot' %}🎪
+            {% elif place.category == 'ashram' %}🙏
+            {% else %}🛍️{% endif %}
+          </div>
+          <div class="place-card-body">
+            <span class="badge-{{ place.category }}">{{ place.get_category_display }}</span>
+            <div class="place-name">{{ place.name }}</div>
+            {% if place.timings %}<div class="place-timing"><i class="bi bi-clock me-1"></i>{{ place.timings|truncatechars:40 }}</div>{% endif %}
+            {% with avg=place.average_rating %}
+            {% if avg %}
+            <div class="place-stars">
+              {% for i in "12345" %}{% if forloop.counter <= avg|floatformat:"0"|add:"0" %}★{% else %}☆{% endif %}{% endfor %}
+              <span class="text-muted" style="font-size:.75rem;">({{ avg }})</span>
+            </div>
+            {% endif %}{% endwith %}
+          </div>
+        </a>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center text-muted py-4">No places added yet. <a href="/admin/">Add some in the admin panel.</a></div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a href="{% url 'places:places_list' %}" class="btn-hero-primary">View All Places <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section class="how-section py-5">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="section-tag" style="color:var(--gold);">How it works</span>
+      <h2 class="fw-bold fs-3 text-white">Your Personal Temple Guide</h2>
+      <p style="color:rgba(255,255,255,0.40);font-size:.88rem;">No booking. No charges. No middlemen.</p>
+    </div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-4 text-center">
+      <div class="col"><div class="step-circle">1</div><div class="step-title">Search a place</div><p class="step-desc">Find any temple, ghat or landmark instantly</p></div>
+      <div class="col"><div class="step-circle">2</div><div class="step-title">Read the guide</div><p class="step-desc">Get timings, rules, history, festivals & tips</p></div>
+      <div class="col"><div class="step-circle">3</div><div class="step-title">Find nearby</div><p class="step-desc">Locate hospitals, shops & services on the map</p></div>
+      <div class="col"><div class="step-circle">4</div><div class="step-title">Share a review</div><p class="step-desc">Help fellow visitors with your honest experience</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA BANNER ── -->
+<section class="cta-banner py-5 text-center">
+  <div class="container">
+    <h2 class="fw-bold text-white fs-2 mb-2">Planning a visit to Vrindavan?</h2>
+    <p style="color:rgba(255,255,255,0.80);font-size:.95rem;" class="mb-4">Get structured, unbiased information on every sacred site — completely free</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{% url 'places:places_list' %}" class="btn-cta-white">Explore Places</a>
+      <a href="/register/" class="btn-cta-outline">Create Account</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

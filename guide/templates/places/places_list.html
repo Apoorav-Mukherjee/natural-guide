@@ -1,0 +1,261 @@
+{% extends "places/base.html" %}
+
+{% block title %}
+  {% if query %}Search: "{{ query }}" — {% endif %}
+  {% if selected_category %}{{ selected_category|title }} — {% endif %}
+  All Places · Vrindavan Guide
+{% endblock %}
+
+{% block nav_places %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Page header ── */
+  .page-header {
+    background: linear-gradient(135deg, #1a0a00 0%, #3d1a00 100%);
+    padding: 48px 0 40px;
+    border-bottom: 2px solid var(--saffron);
+  }
+  .page-header h1 { color: #fff; font-size: 2rem; font-weight: 700; }
+  .page-header p  { color: rgba(255,255,255,0.55); font-size: 0.95rem; margin: 0; }
+
+  /* ── Search bar ── */
+  .search-bar-wrapper { background: #fff; border-radius: 10px; overflow: hidden; border: 2px solid var(--saffron); max-width: 480px; }
+  .search-bar-wrapper input  { border: none; outline: none; padding: 11px 16px; font-size: 0.9rem; width: 100%; }
+  .search-bar-wrapper button { background: var(--saffron); border: none; padding: 0 20px; color: #fff; font-size: 0.88rem; font-weight: 600; height: 100%; }
+  .search-bar-wrapper button:hover { background: var(--saffron-dark); }
+
+  /* ── Filter chips ── */
+  .filter-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 16px; border-radius: 20px; font-size: 0.82rem; font-weight: 600;
+    border: 1.5px solid var(--card-border); background: #fff; color: var(--muted);
+    text-decoration: none; transition: all 0.15s; cursor: pointer;
+  }
+  .filter-chip:hover { border-color: var(--saffron); color: var(--saffron); }
+  .filter-chip.active { background: var(--saffron); border-color: var(--saffron); color: #fff; }
+
+  /* ── Result count bar ── */
+  .result-bar { background: #fff; border-bottom: 1px solid var(--card-border); padding: 12px 0; font-size: 0.88rem; }
+  .result-bar .count { font-weight: 700; color: var(--saffron); }
+
+  /* ── Place card ── */
+  .place-card { background: #fff; border: 1px solid var(--card-border); border-radius: 14px; overflow: hidden; transition: transform 0.18s, box-shadow 0.18s; text-decoration: none; color: var(--deep); display: flex; flex-direction: column; height: 100%; }
+  .place-card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(232,119,34,0.14); color: var(--deep); }
+  .place-card-img { height: 130px; display: flex; align-items: center; justify-content: center; font-size: 3.6rem; flex-shrink: 0; }
+  .place-card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+  .place-card-footer { padding: 12px 16px; border-top: 1px solid var(--card-border); background: #fafafa; margin-top: auto; }
+
+  /* Category badge colours */
+  .badge-cat { font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 5px; display: inline-block; margin-bottom: 8px; }
+  .badge-cat.temple      { background: #fff3e0; color: #e65100; }
+  .badge-cat.tourist_spot{ background: #e8f5e9; color: #2e7d32; }
+  .badge-cat.ghat        { background: #e3f2fd; color: #1565c0; }
+  .badge-cat.ashram      { background: #f3e5f5; color: #6a1b9a; }
+  .badge-cat.market      { background: #fce4ec; color: #880e4f; }
+
+  .place-name     { font-size: 1rem; font-weight: 700; margin-bottom: 6px; line-height: 1.3; }
+  .place-desc     { font-size: 0.82rem; color: var(--muted); line-height: 1.5; flex: 1; }
+  .place-timing   { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+  .place-stars    { font-size: 0.8rem; color: var(--saffron); }
+  .place-no-rating{ font-size: 0.78rem; color: #bbb; }
+
+  /* ── Empty state ── */
+  .empty-state { padding: 72px 0; text-align: center; }
+  .empty-icon  { font-size: 4rem; margin-bottom: 16px; opacity: 0.35; }
+  .empty-state h3 { font-weight: 700; margin-bottom: 8px; }
+  .empty-state p  { color: var(--muted); font-size: 0.9rem; }
+
+  /* ── Active search tag ── */
+  .search-tag { display: inline-flex; align-items: center; gap: 6px; background: #fff3e0; color: #c45e0a; border: 1px solid rgba(232,119,34,0.3); border-radius: 20px; padding: 3px 12px; font-size: 0.8rem; font-weight: 600; }
+  .search-tag a { color: inherit; text-decoration: none; margin-left: 2px; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── PAGE HEADER ── -->
+<div class="page-header">
+  <div class="container">
+    <div class="row align-items-center g-3">
+
+      <!-- Title & breadcrumb -->
+      <div class="col-12 col-lg-5">
+        <nav aria-label="breadcrumb" style="font-size:0.8rem;">
+          <ol class="breadcrumb mb-1" style="--bs-breadcrumb-divider-color:rgba(255,255,255,0.3);">
+            <li class="breadcrumb-item"><a href="{% url 'places:home' %}" style="color:rgba(255,255,255,0.5);text-decoration:none;">Home</a></li>
+            <li class="breadcrumb-item active" style="color:rgba(255,255,255,0.75);">Places</li>
+          </ol>
+        </nav>
+        <h1 class="mb-1">
+          {% if selected_category %}
+            {% for val, label in all_categories %}{% if val == selected_category %}{{ label }}s{% endif %}{% endfor %}
+          {% elif query %}
+            Search Results
+          {% else %}
+            All Places
+          {% endif %}
+        </h1>
+        <p>
+          {% if query %}Results for "<strong style="color:#fff;">{{ query }}</strong>"
+          {% elif selected_category %}Browsing by category
+          {% else %}Sacred sites & tourist spots in Vrindavan{% endif %}
+        </p>
+      </div>
+
+      <!-- Search bar -->
+      <div class="col-12 col-lg-7">
+        <form method="GET" action="{% url 'places:places_list' %}">
+          {% if selected_category %}
+            <input type="hidden" name="category" value="{{ selected_category }}">
+          {% endif %}
+          <div class="d-flex search-bar-wrapper">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search name, description, history…" />
+            <button type="submit"><i class="bi bi-search me-1"></i>Search</button>
+          </div>
+        </form>
+      </div>
+
+    </div><!-- /row -->
+  </div>
+</div>
+
+<!-- ── FILTER CHIPS ── -->
+<div style="background:#fff; border-bottom:1px solid var(--card-border); padding:14px 0;">
+  <div class="container">
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+
+      <!-- "All" chip -->
+      <a href="{% url 'places:places_list' %}{% if query %}?q={{ query }}{% endif %}"
+         class="filter-chip {% if not selected_category %}active{% endif %}">
+        <i class="bi bi-grid-3x3-gap" style="font-size:12px;"></i> All
+      </a>
+
+      <!-- One chip per category -->
+      {% for val, label in all_categories %}
+      <a href="{% url 'places:places_list' %}?category={{ val }}{% if query %}&q={{ query }}{% endif %}"
+         class="filter-chip {% if selected_category == val %}active{% endif %}">
+        {% if val == 'temple' %}🛕
+        {% elif val == 'ghat' %}🏞️
+        {% elif val == 'tourist_spot' %}🎪
+        {% elif val == 'ashram' %}🙏
+        {% else %}🛍️{% endif %}
+        {{ label }}s
+      </a>
+      {% endfor %}
+
+      <!-- Active search tag with clear button -->
+      {% if query %}
+      <span class="search-tag">
+        <i class="bi bi-search" style="font-size:11px;"></i>
+        "{{ query }}"
+        <a href="{% url 'places:places_list' %}{% if selected_category %}?category={{ selected_category }}{% endif %}"
+           title="Clear search">✕</a>
+      </span>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<!-- ── RESULT COUNT ── -->
+<div class="result-bar">
+  <div class="container">
+    <span class="count">{{ result_count }}</span>
+    place{{ result_count|pluralize }} found
+    {% if selected_category %}in
+      <strong>{% for val, label in all_categories %}{% if val == selected_category %}{{ label }}s{% endif %}{% endfor %}</strong>
+    {% endif %}
+    {% if query %} matching "<strong>{{ query }}</strong>"{% endif %}
+  </div>
+</div>
+
+<!-- ── PLACES GRID ── -->
+<div class="container py-5">
+
+  {% if places %}
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+
+    {% for place in places %}
+    <div class="col">
+      <a href="#" class="place-card">  {# href will become place.get_absolute_url in Step 5 #}
+
+        <!-- Emoji thumbnail (replaced by real image in Step 5) -->
+        <div class="place-card-img"
+             style="background:{% if place.category == 'temple' %}#fff3e0
+                    {% elif place.category == 'ghat' %}#e3f2fd
+                    {% elif place.category == 'tourist_spot' %}#e8f5e9
+                    {% elif place.category == 'ashram' %}#f3e5f5
+                    {% else %}#fce4ec{% endif %};">
+          {% if place.image %}
+            <img src="{{ place.image.url }}" alt="{{ place.name }}" style="width:100%;height:100%;object-fit:cover;">
+          {% else %}
+            {% if place.category == 'temple' %}🛕
+            {% elif place.category == 'ghat' %}🌊
+            {% elif place.category == 'tourist_spot' %}🎪
+            {% elif place.category == 'ashram' %}🙏
+            {% else %}🛍️{% endif %}
+          {% endif %}
+        </div>
+
+        <div class="place-card-body">
+          <!-- Category badge -->
+          <span class="badge-cat {{ place.category }}">{{ place.get_category_display }}</span>
+
+          <!-- Name -->
+          <div class="place-name">{{ place.name }}</div>
+
+          <!-- Short description -->
+          <div class="place-desc">{{ place.description|truncatechars:90 }}</div>
+
+          <!-- Timings -->
+          {% if place.timings %}
+          <div class="place-timing mt-2">
+            <i class="bi bi-clock me-1"></i>{{ place.timings|truncatechars:45 }}
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Card footer: rating + review count -->
+        <div class="place-card-footer d-flex align-items-center justify-content-between">
+          {% with avg=place.average_rating count=place.review_count %}
+          {% if avg %}
+            <span class="place-stars">
+              {% for i in "12345" %}
+                {% if forloop.counter <= avg|floatformat:"0"|add:"0" %}★{% else %}☆{% endif %}
+              {% endfor %}
+              <span class="text-muted ms-1" style="font-size:.75rem;">{{ avg }}</span>
+            </span>
+            <span style="font-size:0.76rem;color:var(--muted);">{{ count }} review{{ count|pluralize }}</span>
+          {% else %}
+            <span class="place-no-rating">No reviews yet</span>
+            <span style="font-size:0.76rem;color:var(--muted);">Be the first</span>
+          {% endif %}
+          {% endwith %}
+        </div>
+
+      </a>
+    </div><!-- /col -->
+    {% endfor %}
+
+  </div><!-- /row -->
+
+  {% else %}
+  <!-- ── EMPTY STATE ── -->
+  <div class="empty-state">
+    <div class="empty-icon">🔍</div>
+    <h3>No places found</h3>
+    {% if query or selected_category %}
+    <p>
+      Try a different search term or
+      <a href="{% url 'places:places_list' %}" style="color:var(--saffron);">browse all places</a>.
+    </p>
+    {% else %}
+    <p>No places have been added yet. <a href="/admin/" style="color:var(--saffron);">Add some in the admin panel</a>.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</div><!-- /container -->
+
+{% endblock %}
