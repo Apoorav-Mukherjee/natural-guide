@@ -1,0 +1,658 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vrindavan Guide – Explore Without a Guide</title>
+
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <style>
+    /* ──────────────────────────────────────────────
+       DESIGN TOKENS  –  Vrindavan saffron palette
+       ────────────────────────────────────────────── */
+    :root {
+      --saffron:      #E87722;
+      --saffron-dark: #c45e0a;
+      --gold:         #F5A623;
+      --deep:         #1a0a00;     /* near-black brown, used as dark bg */
+      --cream:        #FFF8EE;     /* page background */
+      --muted:        #7a5c3a;     /* secondary text */
+      --card-border:  rgba(232, 119, 34, 0.18);
+    }
+
+    body {
+      background-color: var(--cream);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--deep);
+    }
+
+    /* ──────────────────────────────────────────────
+       NAVBAR
+       ────────────────────────────────────────────── */
+    .navbar-custom {
+      background-color: var(--deep);
+      border-bottom: 2px solid var(--saffron);
+    }
+    .navbar-brand-text {
+      font-size: 1.1rem;
+      color: #fff;
+      font-weight: 500;
+    }
+    .navbar-brand-text span { color: var(--gold); }
+    .navbar-custom .nav-link {
+      color: rgba(255, 255, 255, 0.70) !important;
+      font-size: 0.9rem;
+    }
+    .navbar-custom .nav-link:hover,
+    .navbar-custom .nav-link.active {
+      color: var(--gold) !important;
+    }
+    .btn-login {
+      background-color: var(--saffron);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 18px;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+    }
+    .btn-login:hover { background-color: var(--saffron-dark); color: #fff; }
+
+    /* ──────────────────────────────────────────────
+       HERO SECTION
+       ────────────────────────────────────────────── */
+    .hero-section {
+      /* Deep temple-brown gradient */
+      background: linear-gradient(135deg, #1a0a00 0%, #3d1a00 55%, #5c2800 100%);
+      padding: 90px 0 70px;
+      position: relative;
+      overflow: hidden;
+    }
+    /* Subtle geometric overlay – adds depth without a heavy image */
+    .hero-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23E87722' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(232, 119, 34, 0.15);
+      border: 1px solid rgba(232, 119, 34, 0.40);
+      color: var(--gold);
+      font-size: 0.78rem;
+      padding: 4px 16px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+    }
+    .hero-title {
+      font-size: 2.8rem;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .hero-title .highlight { color: var(--gold); }
+    .hero-subtitle {
+      color: rgba(255, 255, 255, 0.60);
+      font-size: 1.05rem;
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* Search bar */
+    .search-wrapper {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+    .search-input-group {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--saffron);
+      background: #fff;
+    }
+    .search-input-group .form-control {
+      border: none;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      box-shadow: none;
+    }
+    .search-input-group .form-control:focus { box-shadow: none; outline: none; }
+    .btn-search {
+      background-color: var(--saffron);
+      border: none;
+      color: #fff;
+      padding: 0 24px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-radius: 0;
+    }
+    .btn-search:hover { background-color: var(--saffron-dark); }
+
+    /* CTA buttons in hero */
+    .btn-hero-primary {
+      background-color: var(--saffron);
+      color: #fff;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .btn-hero-primary:hover { background-color: var(--saffron-dark); color: #fff; }
+    .btn-hero-outline {
+      background: transparent;
+      color: rgba(255,255,255,0.80);
+      border: 1.5px solid rgba(255,255,255,0.30);
+      padding: 12px 30px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: border-color 0.2s;
+    }
+    .btn-hero-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* Stats row in hero */
+    .hero-stats {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 36px;
+      margin-top: 52px;
+    }
+    .stat-num {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.40);
+      margin-top: 4px;
+    }
+
+    /* ──────────────────────────────────────────────
+       CATEGORY CARDS
+       ────────────────────────────────────────────── */
+    .section-tag {
+      display: block;
+      color: var(--saffron);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .category-card {
+      background: #fff;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--deep);
+      transition: border-color 0.2s, transform 0.15s;
+      display: block;
+    }
+    .category-card:hover {
+      border-color: var(--saffron);
+      transform: translateY(-3px);
+      color: var(--deep);
+    }
+    .category-card .cat-icon { font-size: 2rem; margin-bottom: 10px; display: block; }
+    .category-card .cat-name { font-size: 0.88rem; font-weight: 600; }
+    .category-card .cat-count { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+    /* ──────────────────────────────────────────────
+       PLACE CARDS
+       ────────────────────────────────────────────── */
+    .place-card {
+      background: #fff;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: transform 0.18s, box-shadow 0.18s;
+      text-decoration: none;
+      color: var(--deep);
+      display: block;
+      height: 100%;
+    }
+    .place-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 28px rgba(232, 119, 34, 0.14);
+      color: var(--deep);
+    }
+    .place-card-img {
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.2rem;
+    }
+    .place-card-body { padding: 14px 16px 18px; }
+    .badge-temple  { background: #fff3e0; color: #e65100; font-size: 0.72rem; font-weight: 600; padding: 3px 8px; border-radius: 5px; }
+    .badge-tourist { background: #e8f5e9; color: #2e7d32; font-size: 0.72rem; font-weight: 600; padding: 3px 8px; border-radius: 5px; }
+    .place-name    { font-size: 0.92rem; font-weight: 600; margin: 6px 0 3px; }
+    .place-timing  { font-size: 0.78rem; color: var(--muted); }
+    .place-stars   { font-size: 0.78rem; color: var(--saffron); margin-top: 6px; }
+
+    /* ──────────────────────────────────────────────
+       HOW IT WORKS
+       ────────────────────────────────────────────── */
+    .how-section { background-color: var(--deep); }
+    .step-circle {
+      width: 48px;
+      height: 48px;
+      background: rgba(232,119,34,0.12);
+      border: 1.5px solid var(--saffron);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin: 0 auto 14px;
+    }
+    .step-title { font-size: 0.95rem; font-weight: 600; color: #fff; margin-bottom: 6px; }
+    .step-desc  { font-size: 0.8rem; color: rgba(255,255,255,0.42); line-height: 1.6; }
+
+    /* ──────────────────────────────────────────────
+       CTA BANNER
+       ────────────────────────────────────────────── */
+    .cta-banner {
+      background: linear-gradient(120deg, var(--saffron) 0%, var(--gold) 100%);
+    }
+    .btn-cta-white {
+      background: #fff;
+      color: var(--saffron-dark);
+      border: none;
+      padding: 12px 30px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .btn-cta-white:hover { opacity: 0.92; color: var(--saffron-dark); }
+    .btn-cta-outline {
+      background: transparent;
+      color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.55);
+      padding: 12px 30px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: border-color 0.2s;
+    }
+    .btn-cta-outline:hover { border-color: #fff; }
+
+    /* ──────────────────────────────────────────────
+       FOOTER
+       ────────────────────────────────────────────── */
+    footer {
+      background-color: #0d0500;
+      border-top: 2px solid var(--saffron);
+    }
+    footer .footer-brand-name { color: #fff; font-weight: 600; font-size: 1rem; }
+    footer .footer-brand-name span { color: var(--gold); }
+    footer .footer-desc { font-size: 0.82rem; color: rgba(255,255,255,0.38); line-height: 1.7; margin-top: 10px; }
+    footer .footer-heading { font-size: 0.78rem; font-weight: 600; color: rgba(255,255,255,0.60); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 14px; }
+    footer .footer-link { display: block; font-size: 0.82rem; color: rgba(255,255,255,0.38); text-decoration: none; margin-bottom: 8px; }
+    footer .footer-link:hover { color: var(--gold); }
+    footer .footer-bottom { font-size: 0.76rem; color: rgba(255,255,255,0.20); border-top: 1px solid rgba(255,255,255,0.06); }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════
+       NAVBAR
+       ══════════════════════════════════════════════ -->
+  <nav class="navbar navbar-expand-lg navbar-custom sticky-top py-0" style="min-height:60px;">
+    <div class="container">
+
+      <!-- Brand / Logo -->
+      <a class="navbar-brand d-flex align-items-center gap-2 py-0" href="#">
+        <span style="font-size:1.4rem;">🪷</span>
+        <span class="navbar-brand-text"><span>Vrindavan</span> Guide</span>
+      </a>
+
+      <!-- Mobile toggle -->
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" style="color:rgba(255,255,255,0.7);">
+        <i class="bi bi-list fs-4"></i>
+      </button>
+
+      <!-- Nav links -->
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav mx-auto gap-1">
+          <li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">Places</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">Map</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">About</a></li>
+        </ul>
+        <div class="d-flex gap-2 align-items-center mt-2 mt-lg-0">
+          {% if user.is_authenticated %}
+            <span class="text-white-50 small">Hello, {{ user.username }}</span>
+            <a href="#" class="btn-login">Logout</a>
+          {% else %}
+            <a href="#" class="btn-login">Login / Register</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- ══════════════════════════════════════════════
+       HERO SECTION
+       ══════════════════════════════════════════════ -->
+  <section class="hero-section text-center">
+    <div class="container position-relative">
+
+      <div class="hero-badge">🪷 Your Digital Guide to Vrindavan</div>
+
+      <h1 class="hero-title mb-3">
+        Explore <span class="highlight">Vrindavan</span><br>Without a Guide
+      </h1>
+
+      <p class="hero-subtitle mb-4 mx-auto">
+        Unbiased, structured information on every temple and sacred site —
+        timings, entry rules, history, festivals, and nearby services.
+        Free. Always.
+      </p>
+
+      <!-- Search bar (wired to places list with GET param) -->
+      <div class="search-wrapper mb-4 mx-auto">
+        <form action="#" method="GET">
+          <div class="input-group search-input-group">
+            <input
+              type="text"
+              name="q"
+              class="form-control"
+              placeholder="Search temples, ghats, tourist spots..."
+              aria-label="Search places"
+            />
+            <button class="btn-search" type="submit">
+              <i class="bi bi-search me-1"></i> Search
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- CTA buttons -->
+      <div class="d-flex gap-3 justify-content-center flex-wrap">
+        <a href="#" class="btn-hero-primary">
+          <i class="bi bi-grid-3x3-gap me-1"></i> Explore All Places
+        </a>
+        <a href="#" class="btn-hero-outline">
+          <i class="bi bi-map me-1"></i> View on Map
+        </a>
+      </div>
+
+      <!-- Stats -->
+      <div class="row hero-stats justify-content-center g-4">
+        <div class="col-6 col-sm-3 text-center">
+          <div class="stat-num">50+</div>
+          <div class="stat-label">Temples &amp; Sites</div>
+        </div>
+        <div class="col-6 col-sm-3 text-center">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Free Access</div>
+        </div>
+        <div class="col-6 col-sm-3 text-center">
+          <div class="stat-num">No</div>
+          <div class="stat-label">Guide Required</div>
+        </div>
+        <div class="col-6 col-sm-3 text-center">
+          <div class="stat-num">Live</div>
+          <div class="stat-label">Nearby Places</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════════
+       BROWSE BY CATEGORY
+       ══════════════════════════════════════════════ -->
+  <section class="py-5" style="background:#fff;">
+    <div class="container">
+      <div class="text-center mb-4">
+        <span class="section-tag">Browse by Category</span>
+        <h2 class="fw-semibold fs-3">What are you looking for?</h2>
+        <p class="text-muted small">From sacred temples to scenic ghats — find everything in one place</p>
+      </div>
+
+      <div class="row row-cols-2 row-cols-sm-3 row-cols-md-5 g-3 justify-content-center" style="max-width:860px;margin:0 auto;">
+        <div class="col">
+          <a href="#" class="category-card">
+            <span class="cat-icon">🛕</span>
+            <div class="cat-name">Temples</div>
+            <div class="cat-count">32 places</div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="#" class="category-card">
+            <span class="cat-icon">🏞️</span>
+            <div class="cat-name">Ghats</div>
+            <div class="cat-count">8 places</div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="#" class="category-card">
+            <span class="cat-icon">🎪</span>
+            <div class="cat-name">Tourist Spots</div>
+            <div class="cat-count">14 places</div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="#" class="category-card">
+            <span class="cat-icon">🏥</span>
+            <div class="cat-name">Hospitals</div>
+            <div class="cat-count">Nearby</div>
+          </a>
+        </div>
+        <div class="col">
+          <a href="#" class="category-card">
+            <span class="cat-icon">🛍️</span>
+            <div class="cat-name">Shops</div>
+            <div class="cat-count">Nearby</div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════════
+       FEATURED PLACES
+       ══════════════════════════════════════════════ -->
+  <section class="py-5">
+    <div class="container">
+      <div class="text-center mb-4">
+        <span class="section-tag">Featured Places</span>
+        <h2 class="fw-semibold fs-3">Popular in Vrindavan</h2>
+        <p class="text-muted small">Handpicked sacred sites with detailed, verified guides</p>
+      </div>
+
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+
+        <!-- Card 1 -->
+        <div class="col">
+          <a href="#" class="place-card">
+            <div class="place-card-img" style="background:#fff3e0;">🛕</div>
+            <div class="place-card-body">
+              <span class="badge-temple">Temple</span>
+              <div class="place-name">Banke Bihari Mandir</div>
+              <div class="place-timing"><i class="bi bi-clock me-1"></i>8 AM – 12 PM, 4 – 9 PM</div>
+              <div class="place-stars">★★★★★ <span class="text-muted" style="font-size:.75rem;">(4.9)</span></div>
+            </div>
+          </a>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="col">
+          <a href="#" class="place-card">
+            <div class="place-card-img" style="background:#fce4ec;">🪷</div>
+            <div class="place-card-body">
+              <span class="badge-temple">Temple</span>
+              <div class="place-name">ISKCON Vrindavan</div>
+              <div class="place-timing"><i class="bi bi-clock me-1"></i>4:30 AM – 9 PM</div>
+              <div class="place-stars">★★★★★ <span class="text-muted" style="font-size:.75rem;">(4.8)</span></div>
+            </div>
+          </a>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="col">
+          <a href="#" class="place-card">
+            <div class="place-card-img" style="background:#e8f5e9;">🌊</div>
+            <div class="place-card-body">
+              <span class="badge-tourist">Tourist Spot</span>
+              <div class="place-name">Kesi Ghat</div>
+              <div class="place-timing"><i class="bi bi-clock me-1"></i>Open all day</div>
+              <div class="place-stars">★★★★☆ <span class="text-muted" style="font-size:.75rem;">(4.5)</span></div>
+            </div>
+          </a>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="col">
+          <a href="#" class="place-card">
+            <div class="place-card-img" style="background:#e3f2fd;">🏛️</div>
+            <div class="place-card-body">
+              <span class="badge-temple">Temple</span>
+              <div class="place-name">Prem Mandir</div>
+              <div class="place-timing"><i class="bi bi-clock me-1"></i>8:30 AM – 8:30 PM</div>
+              <div class="place-stars">★★★★★ <span class="text-muted" style="font-size:.75rem;">(4.9)</span></div>
+            </div>
+          </a>
+        </div>
+
+      </div><!-- /row -->
+
+      <div class="text-center mt-4">
+        <a href="#" class="btn-hero-primary">
+          View All Places <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════════
+       HOW IT WORKS
+       ══════════════════════════════════════════════ -->
+  <section class="how-section py-5">
+    <div class="container">
+      <div class="text-center mb-4">
+        <span class="section-tag" style="color:var(--gold);">How it works</span>
+        <h2 class="fw-semibold fs-3 text-white">Your Personal Temple Guide</h2>
+        <p style="color:rgba(255,255,255,0.40);font-size:.88rem;">No booking. No charges. No middlemen.</p>
+      </div>
+
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-4 text-center">
+        <div class="col">
+          <div class="step-circle">1</div>
+          <div class="step-title">Search a place</div>
+          <p class="step-desc">Find any temple, ghat or landmark in Vrindavan instantly</p>
+        </div>
+        <div class="col">
+          <div class="step-circle">2</div>
+          <div class="step-title">Read the guide</div>
+          <p class="step-desc">Get timings, entry rules, history, festivals &amp; tips</p>
+        </div>
+        <div class="col">
+          <div class="step-circle">3</div>
+          <div class="step-title">Find nearby</div>
+          <p class="step-desc">Locate hospitals, shops &amp; services on the live map</p>
+        </div>
+        <div class="col">
+          <div class="step-circle">4</div>
+          <div class="step-title">Share a review</div>
+          <p class="step-desc">Help fellow visitors with your honest experience</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════════
+       CTA BANNER
+       ══════════════════════════════════════════════ -->
+  <section class="cta-banner py-5 text-center">
+    <div class="container">
+      <h2 class="fw-semibold text-white fs-2 mb-2">Planning a visit to Vrindavan?</h2>
+      <p style="color:rgba(255,255,255,0.80);font-size:.95rem;" class="mb-4">
+        Get structured, unbiased information on every sacred site — completely free
+      </p>
+      <div class="d-flex gap-3 justify-content-center flex-wrap">
+        <a href="#" class="btn-cta-white">Explore Places</a>
+        <a href="#" class="btn-cta-outline">Create Account</a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════════
+       FOOTER
+       ══════════════════════════════════════════════ -->
+  <footer class="pt-5 pb-3">
+    <div class="container">
+      <div class="row g-4 mb-4">
+
+        <!-- Brand column -->
+        <div class="col-12 col-md-5">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span style="font-size:1.3rem;">🪷</span>
+            <span class="footer-brand-name"><span>Vrindavan</span> Guide</span>
+          </div>
+          <p class="footer-desc">
+            A free, open platform to explore the sacred city of Vrindavan without
+            dependency on physical guides. Built with love for pilgrims and travellers.
+          </p>
+        </div>
+
+        <!-- Explore links -->
+        <div class="col-6 col-md-3 offset-md-1">
+          <div class="footer-heading">Explore</div>
+          <a href="#" class="footer-link">All Places</a>
+          <a href="#" class="footer-link">Temples</a>
+          <a href="#" class="footer-link">Tourist Spots</a>
+          <a href="#" class="footer-link">Nearby Map</a>
+        </div>
+
+        <!-- Community links -->
+        <div class="col-6 col-md-3">
+          <div class="footer-heading">Community</div>
+          <a href="#" class="footer-link">Write a Review</a>
+          <a href="#" class="footer-link">Suggest a Place</a>
+          <a href="#" class="footer-link">Login</a>
+          <a href="#" class="footer-link">Register</a>
+        </div>
+
+      </div><!-- /row -->
+
+      <div class="footer-bottom text-center pt-3 pb-1">
+        © 2025 Vrindavan Guide &middot; Built with ❤️ for pilgrims and travelers
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
